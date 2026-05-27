@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ApexStrategy - F1 Race Strategy Analyzer & Pit Stop Optimizer</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for telemetry icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="f1-ambient-glow"></div>
+    
+    <!-- Header -->
+    <header class="f1-header">
+        <div class="header-logo-section">
+            <img src="logo.png" alt="ApexStrategy Logo" class="header-logo">
+            <div class="header-titles">
+                <h1>APEXSTRATEGY</h1>
+                <p>TELEMETRY-DRIVEN PIT STOP OPTIMIZATION & DEGRADATION MODELING</p>
+            </div>
+        </div>
+        
+        <div class="gp-selector-container">
+            <label for="gp-select"><i class="fa-solid fa-flag-checkered"></i> SELECT GRAND PRIX:</label>
+            <select id="gp-select" class="gp-select">
+                <option value="2024_monaco">Monaco Grand Prix (2024)</option>
+                <option value="2024_silverstone">Silverstone Grand Prix (2024)</option>
+                <option value="2024_abu dhabi">Abu Dhabi Grand Prix (2024)</option>
+            </select>
+        </div>
+    </header>
+
+    <!-- Race Summary Cards -->
+    <section class="summary-cards">
+        <div class="card summary-card" id="card-gp-name">
+            <div class="card-icon"><i class="fa-solid fa-earth-americas"></i></div>
+            <div class="card-content">
+                <span class="card-label">GRAND PRIX</span>
+                <span class="card-value">-</span>
+            </div>
+        </div>
+        <div class="card summary-card" id="card-laps">
+            <div class="card-icon"><i class="fa-solid fa-rotate"></i></div>
+            <div class="card-content">
+                <span class="card-label">RACE DISTANCE</span>
+                <span class="card-value">- Laps</span>
+            </div>
+        </div>
+        <div class="card summary-card" id="card-winner">
+            <div class="card-icon"><i class="fa-solid fa-trophy"></i></div>
+            <div class="card-content">
+                <span class="card-label">RACE WINNER</span>
+                <span class="card-value">-</span>
+            </div>
+        </div>
+        <div class="card summary-card" id="card-winner-strategy">
+            <div class="card-icon"><i class="fa-solid fa-arrows-split-up-and-left"></i></div>
+            <div class="card-content">
+                <span class="card-label">WINNING STRATEGY</span>
+                <span class="card-value">-</span>
+            </div>
+        </div>
+        <div class="card summary-card" id="card-pit-loss">
+            <div class="card-icon"><i class="fa-solid fa-stopwatch"></i></div>
+            <div class="card-content">
+                <span class="card-label">AVG PIT LANE LOSS</span>
+                <span class="card-value">-s</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="f1-tabs">
+        <button class="tab-btn active" data-tab="tab-race-center"><i class="fa-solid fa-tv"></i> RACE CENTER & REPLAY</button>
+        <button class="tab-btn" data-tab="tab-tire-degradation"><i class="fa-solid fa-chart-line"></i> TIRE DEGRADATION MODEL</button>
+        <button class="tab-btn" data-tab="tab-pit-optimizer"><i class="fa-solid fa-sliders"></i> PIT STOP OPTIMIZER</button>
+    </nav>
+
+    <!-- Content Sections -->
+    <main class="main-content">
+        <!-- Tab 1: Race Center & Replay -->
+        <section id="tab-race-center" class="tab-pane active">
+            <div class="race-center-grid">
+                <!-- Stints Timeline (Left/Top) -->
+                <div class="card timeline-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-align-left"></i> Constructor Tire Stints</h2>
+                        <span class="header-subtitle">Compound strategies across the field</span>
+                    </div>
+                    <div class="card-body stint-gantt-container">
+                        <div id="stint-gantt" class="stint-gantt">
+                            <!-- JS populated -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Race Replay Panel (Right/Bottom) -->
+                <div class="card replay-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-play"></i> Lap-by-Lap Race Replay</h2>
+                        <div class="replay-controls">
+                            <button id="btn-play" class="btn btn-primary"><i class="fa-solid fa-play"></i> PLAY</button>
+                            <button id="btn-pause" class="btn btn-secondary" disabled><i class="fa-solid fa-pause"></i> PAUSE</button>
+                            <button id="btn-reset" class="btn btn-secondary"><i class="fa-solid fa-arrow-rotate-left"></i> RESET</button>
+                        </div>
+                    </div>
+                    <div class="card-body replay-body">
+                        <!-- Playback Scrubbing bar -->
+                        <div class="scrubber-container">
+                            <span class="lap-counter">LAP <span id="current-lap-num">1</span>/<span id="total-lap-num">--</span></span>
+                            <input type="range" id="lap-slider" min="1" max="50" value="1" class="f1-slider">
+                            <div class="playback-speed">
+                                <label for="speed-select">SPEED:</label>
+                                <select id="speed-select">
+                                    <option value="1000">1.0x</option>
+                                    <option value="500" selected>2.0x</option>
+                                    <option value="200">5.0x</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Live Leaderboard list -->
+                        <div class="leaderboard-header">
+                            <div class="col-pos">POS</div>
+                            <div class="col-driver">DRIVER</div>
+                            <div class="col-team">CONSTRUCTOR</div>
+                            <div class="col-tyre">TYRE</div>
+                            <div class="col-age">AGE</div>
+                            <div class="col-status">PIT/STATUS</div>
+                        </div>
+                        <div id="leaderboard-list" class="leaderboard-list">
+                            <!-- JS populated list of drivers -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 2: Tire Degradation Model -->
+        <section id="tab-tire-degradation" class="tab-pane">
+            <div class="degradation-grid">
+                <!-- Degradation Chart (Left) -->
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-chart-scatter"></i> Tire Age vs. Lap Time Degradation</h2>
+                        <span class="header-subtitle">Real telemetry data points (green flags) vs regression models</span>
+                    </div>
+                    <div class="card-body relative-chart-body">
+                        <canvas id="degradation-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Degradation Insights (Right) -->
+                <div class="card info-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-chart-pie"></i> Degradation Insights</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="degradation-stats-container">
+                            <h3>Tire Compound Wear Rates</h3>
+                            <div class="comp-stat-row soft">
+                                <div class="comp-badge-box"><span class="tyre-badge soft">S</span> SOFT</div>
+                                <div class="comp-stat-val"><span id="deg-soft-val">+0.000s</span> / lap</div>
+                            </div>
+                            <div class="comp-stat-row medium">
+                                <div class="comp-badge-box"><span class="tyre-badge medium">M</span> MEDIUM</div>
+                                <div class="comp-stat-val"><span id="deg-medium-val">+0.000s</span> / lap</div>
+                            </div>
+                            <div class="comp-stat-row hard">
+                                <div class="comp-badge-box"><span class="tyre-badge hard">H</span> HARD</div>
+                                <div class="comp-stat-val"><span id="deg-hard-val">+0.000s</span> / lap</div>
+                            </div>
+                        </div>
+
+                        <div class="driver-filter-container">
+                            <h3>Driver Filter</h3>
+                            <p class="section-desc">Select a driver to view their specific tire stints and highlight their data points on the scatter plot.</p>
+                            <select id="driver-filter-select" class="f1-select">
+                                <option value="ALL">All Drivers</option>
+                                <!-- JS populated -->
+                            </select>
+                        </div>
+
+                        <div class="telemetry-insight-box">
+                            <div class="alert alert-info">
+                                <strong><i class="fa-solid fa-circle-info"></i> How Strategy Engineers read this:</strong>
+                                <p>The slope of each compound represents the pace loss per lap due to thermal degradation and tire wear. The point where the curve bends upwards sharply represents the "tire cliff" where thermal degradation causes grip loss, rendering the tire useless.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 3: Pit Stop Optimizer -->
+        <section id="tab-pit-optimizer" class="tab-pane">
+            <div class="optimizer-grid">
+                <!-- Simulator Input Panel (Left) -->
+                <div class="card config-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-gears"></i> Simulation Configuration</h2>
+                        <span class="header-subtitle">Set race state parameters to evaluate the window</span>
+                    </div>
+                    <div class="card-body">
+                        <!-- Driver Select -->
+                        <div class="form-group row-2">
+                            <div>
+                                <label for="sim-driver-lead"><i class="fa-solid fa-car"></i> LEAD DRIVER (A)</label>
+                                <select id="sim-driver-lead" class="f1-select"></select>
+                            </div>
+                            <div>
+                                <label for="sim-driver-chase"><i class="fa-solid fa-car"></i> CHASER DRIVER (B)</label>
+                                <select id="sim-driver-chase" class="f1-select"></select>
+                            </div>
+                        </div>
+
+                        <!-- Current Gap -->
+                        <div class="form-group">
+                            <label for="sim-current-gap">CURRENT GAP ON TRACK (seconds)</label>
+                            <div class="slider-input-group">
+                                <input type="range" id="sim-current-gap-slider" min="0.2" max="10" step="0.1" value="2.0" class="f1-slider">
+                                <span class="slider-display-val" id="sim-current-gap-val">2.0s</span>
+                            </div>
+                        </div>
+
+                        <!-- Pit Stop Lap -->
+                        <div class="form-group">
+                            <label for="sim-pit-lap">PIT LAP FOR CHASER (B)</label>
+                            <div class="slider-input-group">
+                                <input type="range" id="sim-pit-lap-slider" min="1" max="50" value="15" class="f1-slider">
+                                <span class="slider-display-val" id="sim-pit-lap-val">Lap 15</span>
+                            </div>
+                        </div>
+
+                        <!-- Target Compound -->
+                        <div class="form-group">
+                            <label>TARGET TIRE COMPOUND FOR NEW STINT</label>
+                            <div class="tire-selector-buttons">
+                                <button type="button" class="btn-tire-selector active" data-compound="HARD">HARD</button>
+                                <button type="button" class="btn-tire-selector" data-compound="MEDIUM">MEDIUM</button>
+                                <button type="button" class="btn-tire-selector" data-compound="SOFT">SOFT</button>
+                            </div>
+                        </div>
+
+                        <!-- Track Constants -->
+                        <div class="form-divider">TRACK & STRATEGY CONSTANTS</div>
+
+                        <div class="form-group">
+                            <label for="sim-pit-loss">PIT LANE TRANSIT LOSS (seconds)</label>
+                            <div class="slider-input-group">
+                                <input type="range" id="sim-pit-loss-slider" min="15.0" max="30.0" step="0.5" value="22.0" class="f1-slider">
+                                <span class="slider-display-val" id="sim-pit-loss-val">22.0s</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sim-outlap-delta">OUT-LAP TIRE WARMUP PENALTY (seconds)</label>
+                            <div class="slider-input-group">
+                                <input type="range" id="sim-outlap-delta-slider" min="0.0" max="3.0" step="0.1" value="1.2" class="f1-slider">
+                                <span class="slider-display-val" id="sim-outlap-delta-val">1.2s</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulator Outputs Panel (Right) -->
+                <div class="card result-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-square-poll-vertical"></i> Undercut Simulation Result</h2>
+                        <span class="header-subtitle">Outcome analysis for pitting Driver B first</span>
+                    </div>
+                    <div class="card-body">
+                        <!-- Feasibility Status Banner -->
+                        <div id="sim-status-banner" class="status-banner success">
+                            <div class="banner-title"><i class="fa-solid fa-circle-check"></i> UNDERCUT SUCCESSFUL</div>
+                            <div class="banner-desc">Driver B will emerge ahead of Driver A by 0.45 seconds.</div>
+                        </div>
+
+                        <!-- Interactive Gap Chart -->
+                        <div class="optimizer-chart-box">
+                            <canvas id="optimizer-gap-chart"></canvas>
+                        </div>
+
+                        <!-- Detailed Math Breakdown -->
+                        <div class="math-breakdown">
+                            <h3>Timing Breakdown (at Pit Window)</h3>
+                            <div class="math-grid">
+                                <div class="math-row">
+                                    <span>Track Gap (A to B) before pit:</span>
+                                    <strong id="math-initial-gap">2.00s</strong>
+                                </div>
+                                <div class="math-row">
+                                    <span>Pit Lane Time Loss (seconds):</span>
+                                    <strong class="text-warning" id="math-pit-loss">-22.00s</strong>
+                                </div>
+                                <div class="math-row">
+                                    <span>Driver B Out-Lap Tyre Pace Delta:</span>
+                                    <strong class="text-success" id="math-outlap-pace">+1.50s</strong>
+                                </div>
+                                <div class="math-row">
+                                    <span>Driver B Out-Lap Warmup Penalty:</span>
+                                    <strong class="text-danger" id="math-warmup-penalty">-1.20s</strong>
+                                </div>
+                                <div class="math-row">
+                                    <span>Driver A In-Lap pace degradation:</span>
+                                    <strong class="text-success" id="math-lead-deg">+0.15s</strong>
+                                </div>
+                                <div class="math-divider"></div>
+                                <div class="math-row final-row">
+                                    <span>Predicted Gap after both pit:</span>
+                                    <strong class="text-success" id="math-final-gap">+0.45s</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Strategy Recommendation -->
+                        <div class="strategy-advice" id="strategy-recommendation-box">
+                            <strong><i class="fa-solid fa-lightbulb"></i> Strategic Action recommendation:</strong>
+                            <p id="strategy-recommendation-text">Driver B should execute the undercut on Lap 15. The tire pace delta on new Hards (+1.50s/lap) is strong enough to overcome the pit loss and out-lap warming penalty, gaining a net position. Driver A must pit immediately on Lap 16 to cover this thread, or they will lose the position.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="f1-footer-credit">
+        <p>&copy; 2026 F1 Race Strategy Analyzer & Pit Stop Optimizer. Built for Advanced Race Engineering & Analytics.</p>
+    </footer>
+
+    <!-- Main JavaScript Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
