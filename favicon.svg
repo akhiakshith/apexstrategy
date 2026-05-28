@@ -1,17 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <defs>
-    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="5" result="blur" />
-      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    <!-- Multi-stage neon glow filter for maximum brightness in the browser tab -->
+    <filter id="neon-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="5" result="blur1" />
+      <feGaussianBlur stdDeviation="10" result="blur2" />
+      <feMerge>
+        <feMergeNode in="blur2" />
+        <feMergeNode in="blur1" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
     </filter>
   </defs>
-  <!-- Hollow glowing red telemetry ring (looks like a loading circle but static) -->
-  <circle cx="50" cy="50" r="36" 
+  <!-- Full unbroken hollow circle with neon glowing red stroke -->
+  <circle cx="50" cy="50" r="38" 
           fill="none" 
-          stroke="#e10600" 
-          stroke-width="9" 
-          stroke-linecap="round"
-          stroke-dasharray="170 56" 
-          transform="rotate(-90 50 50)"
-          filter="url(#glow)" />
+          stroke="#ff003c" 
+          stroke-width="10" 
+          filter="url(#neon-glow)" />
 </svg>
