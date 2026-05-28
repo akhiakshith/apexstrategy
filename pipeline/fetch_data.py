@@ -329,7 +329,7 @@ def process_session(year, gp, session_type):
     }
     
     # Save output to JSON
-    output_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "dashboard", "data"))
+    output_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data"))
     os.makedirs(output_dir, exist_ok=True)
     filename = f"{year}_{gp.lower()}.json"
     filepath = os.path.join(output_dir, filename)
