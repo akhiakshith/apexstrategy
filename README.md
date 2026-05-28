@@ -22,15 +22,16 @@ Formula 1 teams like Red Bull Racing, Mercedes-AMG, and McLaren rely on entire d
 f1_strategy_analyzer/
 ├── requirements.txt         # Python dependencies
 ├── README.md                # Project documentation
+├── index.html               # Main dashboard layout
+├── styles.css               # Glassmorphic carbon-neon styling
+├── app.js                   # Reactive charts & simulator logic
+├── logo.png                 # Monoline minimal branding logo
+├── favicon.svg              # Neon glowing red circle favicon
 ├── pipeline/
 │   ├── __init__.py
 │   └── fetch_data.py        # CLI data downloader & modeling engine
-└── dashboard/
-    ├── index.html           # Main dashboard layout
-    ├── styles.css           # Glassmorphic carbon-neon styling
-    ├── app.js               # Reactive charts & simulator logic
-    └── data/
-        └── (Cached JSON files per Grand Prix)
+└── data/
+    └── (Cached JSON files per Grand Prix)
 ```
 
 ---
@@ -58,12 +59,9 @@ python pipeline/fetch_data.py --year 2024 --gp "Abu Dhabi"
 *Note: FastF1 downloads raw telemetry files (~15-50MB per session) and caches them in the `cache/` directory so subsequent runs are instant.*
 
 ### 3. Launch the Dashboard
-Run a local web server inside the project root or the `dashboard/` directory and open it in your browser:
+Run a local web server inside the project root and open it in your browser:
 ```bash
-# Navigate to the dashboard directory
-cd dashboard
-
-# Start a simple HTTP server
+# Start a simple HTTP server from the project root
 python -m http.server 8000
 ```
 Open `http://localhost:8000` in your web browser.
